@@ -16,6 +16,10 @@ async function startServer() {
       ? path.resolve(__dirname, "public")
       : path.resolve(__dirname, "..", "dist", "public");
 
+  app.get(/^\/SF6\/?$/, (req, res) => {
+    const query = req.originalUrl.indexOf("?");
+    res.redirect(308, "/sf6/" + (query === -1 ? "" : req.originalUrl.slice(query)));
+  });
   app.use(express.static(staticPath));
 
   // Known pages already have static entries. Preserve the 404 for unknown paths.
@@ -25,7 +29,7 @@ async function startServer() {
 
   const port = process.env.PORT || 3000;
 
-  server.listen(port, () => {
+  server.listen(Number(port), process.env.HOST || "0.0.0.0", () => {
     console.log(`Server running on http://localhost:${port}/`);
   });
 }

@@ -37,7 +37,7 @@ export default function ComboToolPage() {
   return (
     <main className="combo-tool-page">
       <nav className="combo-tool-page-nav" aria-label="ページ移動">
-        <a className="combo-tool-back-link" href="/">Main Menu</a>
+        <a className="combo-tool-back-link" href="/sf6/">Main Menu</a>
       </nav>
       <ComboClickBuilder />
     </main>

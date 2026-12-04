@@ -471,7 +471,7 @@ export default function CharacterPage({ characterId, config }: CharacterPageProp
           isPartOf: {
             "@type": "WebSite",
             name: "SF6 コンボ図鑑【雅】",
-            url: `${window.location.origin}/`,
+            url: `${window.location.origin}/sf6/`,
           },
           about: {
             "@type": "Thing",
@@ -497,7 +497,7 @@ export default function CharacterPage({ characterId, config }: CharacterPageProp
               "@type": "ListItem",
               position: 1,
               name: "SF6 コンボ図鑑",
-              item: `${window.location.origin}/`,
+              item: `${window.location.origin}/sf6/`,
             },
             {
               "@type": "ListItem",
@@ -892,6 +892,27 @@ export default function CharacterPage({ characterId, config }: CharacterPageProp
       routeDirectionMode,
       routeNotationMode,
     );
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!/^#combo-card-\d+$/.test(hash)) return;
+    const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    if (navigation?.type === "back_forward") return;
+
+    // The static document does not contain the full grid at anchor navigation time.
+    // Give React and the first row measurement time to render it.
+    let secondFrame = 0;
+    const firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => {
+        if (window.location.hash === hash)
+          document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
+  }, [resolvedConfig.id]);
 
   const visibleComboSignature = `${setupSourceCombo?.id ?? ""}|${visibleCombos.map((combo) => combo.id).join(",")}|${showIngridSa2Branches ? "branches" : "base"}|${starterCandidateComboIds?.join(",") ?? ""}`;
 
@@ -1350,7 +1371,7 @@ export default function CharacterPage({ characterId, config }: CharacterPageProp
 
       {/* Back button */}
       <div className="back-button-container">
-        <a href="/" className="back-button">Main Menu</a>
+        <a href="/sf6/" className="back-button">Main Menu</a>
       </div>
     </div>
   );

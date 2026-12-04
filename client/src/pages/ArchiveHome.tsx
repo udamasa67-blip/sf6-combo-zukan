@@ -37,7 +37,7 @@ export default function ArchiveHome() {
       canonical.rel = "canonical";
       document.head.appendChild(canonical);
     }
-    canonical.href = `${window.location.origin}/`;
+    canonical.href = `${window.location.origin}/sf6/`;
   }, []);
 
   const elenaComboCount = getCharacterConfig("elena")?.combos.length ?? 0;
@@ -160,14 +160,14 @@ export default function ArchiveHome() {
           <h2 id="relic-title">モンスターレリック</h2>
         </div>
         <div className="archive-relic-card">
-          <a className="archive-relic-preview" href="https://monsterrelic.miyabi-combo.com/about" aria-label="モンスターレリックのゲーム紹介を見る">
+          <a className="archive-relic-preview" href="/" aria-label="モンスターレリックのゲーム紹介を見る">
             <img src="https://monsterrelic.miyabi-combo.com/screenshots/introduction/player-d3.png" alt="モンスターレリックの実プレイ画面。4体の敵と、攻撃・回復カードが揃った手札。" width="1915" height="955" loading="lazy" />
           </a>
           <div className="archive-relic-copy">
             <p>SF6の攻略・コンボ検索とは別に、同じ制作者のブラウザゲームも公開しています。</p>
             <div className="archive-related-actions">
               <a href="https://monsterrelic.miyabi-combo.com/">モンスターレリックで遊ぶ →</a>
-              <a href="https://monsterrelic.miyabi-combo.com/about">ゲーム紹介 →</a>
+              <a href="/">ゲーム紹介 →</a>
             </div>
           </div>
         </div>

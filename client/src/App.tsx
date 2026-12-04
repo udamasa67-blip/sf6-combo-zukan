@@ -31,6 +31,8 @@ function AnalyticsTracker() {
 function Router() {
   return (
     <Switch>
+      <Route path="/sf6" component={ArchiveHome} />
+      {/* Vite development entry; production / is the static Monster Relic introduction. */}
       <Route path="/" component={ArchiveHome} />
       <Route path="/elena" component={() => <CharacterPage characterId="elena" />} />
       <Route path="/ingrid" component={() => <CharacterPage characterId="ingrid" />} />
@@ -53,7 +55,7 @@ function App() {
           <Router />
           <footer className="archive-site-footer">
             <p>SF6 コンボ図鑑【雅】</p>
-            <nav aria-label="運営案内"><a href="/">トップ</a><a href="/operator.html">運営情報</a><a href="/contact.html">お問い合わせ</a><a href="/privacy.html">プライバシー</a></nav>
+            <nav aria-label="運営案内"><a href="/sf6/">トップ</a><a href="/operator.html">運営情報</a><a href="/contact.html">お問い合わせ</a><a href="/privacy.html">プライバシー</a></nav>
             <small>本サイトは個人運営の非公式攻略サイトです。ストリートファイター6の権利は各権利者に帰属します。</small>
           </footer>
         </TooltipProvider>

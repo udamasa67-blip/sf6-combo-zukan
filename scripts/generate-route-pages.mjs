@@ -1,12 +1,14 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { loadInitialContent, renderInitialContent, withInitialContent } from "./initial-html-content.mjs";
 
 const siteUrl = (process.env.SITE_URL || "https://www.miyabi-combo.com").replace(/\/+$/, "");
 const outputDir = resolve("dist/public");
 const baseHtml = readFileSync(resolve(outputDir, "index.html"), "utf8");
+const relicHome = readFileSync(new URL("./monster-relic-home.html", import.meta.url), "utf8")
+  .replaceAll("https://www.miyabi-combo.com/", `${siteUrl}/`);
 const characters = await loadInitialContent();
-writeFileSync(resolve(outputDir, "index.html"), withInitialContent(baseHtml, renderInitialContent("", characters)));
+writeFileSync(resolve(outputDir, "index.html"), relicHome);
 
 // Pages also serves this document for unknown URLs. The initial home body must not leak there.
 const notFoundBase = baseHtml
@@ -16,6 +18,12 @@ const notFoundBase = baseHtml
 writeFileSync(resolve(outputDir, "404.html"), withInitialContent(notFoundBase, renderInitialContent("404", characters)));
 
 const routes = [
+  {
+    path: "sf6",
+    title: "SF6 コンボ図鑑｜ダメージ・起き攻め・Drive効率を検索",
+    description: "SF6 コンボ図鑑。ダメージ・起き攻め・Drive効率を検索できるキャラクター別コンボアーカイブ。",
+    keywords: "SF6 コンボ, 起き攻め, Drive効率",
+  },
   {
     path: "elena",
     title: "SF6 エレナ コンボ集｜起き攻め・リーサル・Drive効率検索",
@@ -68,7 +76,7 @@ for (const route of routes) {
     isPartOf: {
       "@type": "WebSite",
       name: "SF6 コンボ図鑑【雅】",
-      url: `${siteUrl}/`,
+      url: `${siteUrl}/sf6/`,
     },
     ...(route.characterName ? {
       about: {
@@ -102,7 +110,7 @@ for (const route of routes) {
       "  </head>",
   );
 
-  html = withInitialContent(html, renderInitialContent(route.path, characters));
+  html = withInitialContent(html, renderInitialContent(route.path === "sf6" ? "" : route.path, characters));
 
   // Explicit directories return successful static responses; unknown paths stay 404.
   for (const routePath of [route.path, ...(route.aliases || [])]) {
@@ -110,4 +118,24 @@ for (const route of routes) {
     mkdirSync(routeDir, { recursive: true });
     writeFileSync(resolve(routeDir, "index.html"), html);
   }
+}
+
+// GitHub Pages cannot configure arbitrary redirects. Keep an explicit, canonicalized
+// compatibility page for the proposed uppercase URL, including a no-script fallback.
+const upperRouteDir = resolve(outputDir, "SF6");
+// On case-insensitive volumes this already resolves to sf6/. Do not overwrite it.
+if (!existsSync(upperRouteDir)) {
+  mkdirSync(upperRouteDir, { recursive: true });
+  writeFileSync(
+    resolve(upperRouteDir, "index.html"),
+    `<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>SF6 コンボ図鑑へ移動</title>
+<link rel="canonical" href="${escapeHtml(siteUrl)}/sf6/">
+<meta name="robots" content="noindex, follow">
+<script>location.replace("/sf6/" + location.search + location.hash)</script>
+<meta http-equiv="refresh" content="0;url=/sf6/">
+</head><body><a href="/sf6/">SF6 コンボ図鑑へ</a></body></html>
+`
+  );
 }

@@ -58,3 +58,10 @@ DNS設定例:
 ```txt
 CNAME  www  udamasa67-blip.github.io
 ```
+
+
+### サイトの入口
+- 本番の `/` は `scripts/monster-relic-home.html` のモンスターレリック紹介です。元ページの画像・ガイド・プレイURLはゲームの既存ホストを参照します。
+- SF6 コンボ図鑑は `/sf6/`。キャラ別・入力ツールのURLは変更しません。
+- `/SF6` は互換入口です。GitHub Pages の Linux ビルドでは静的な転送ページ、Express では 308 を使用します。
+- Vite の開発用トップではなく、`pnpm build` の後に `pnpm start` で両方の入口を確認してください。

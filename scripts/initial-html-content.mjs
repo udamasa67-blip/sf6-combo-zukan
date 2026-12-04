@@ -45,7 +45,7 @@ export async function loadInitialContent() {
 }
 
 const nav = current =>
-  `<div class="top"><a class="brand" href="/">SF6 コンボ図鑑【雅】</a><nav aria-label="関連ページ">${routeCharacters
+  `<div class="top"><a class="brand" href="/sf6/">SF6 コンボ図鑑【雅】</a><nav aria-label="関連ページ">${routeCharacters
     .filter(({ id }) => id !== current)
     .map(({ id, label }) => `<a href="/${id}/">${label}</a>`)
     .join(
@@ -88,10 +88,10 @@ export function renderInitialContent(path, characters) {
           `<article><h2><a href="/${id}/">${label}のコンボ攻略</a></h2><p>${e(characters[id].comboTheory)}</p></article>`
       )
       .join("");
-    return `<main class="sf6-first">${nav("")}<p class="eyebrow">MIYABI COMBO ARCHIVE</p><h1>SF6 コンボ図鑑【雅】</h1><p class="desc">ストリートファイター6のコンボを、ダメージ・起き攻め・ドライブゲージ消費で比較。まずは得意な状況と締め方を決め、次の対戦で使うルートを選びましょう。</p>${list}<p class="foot"><a href="/SF6_combo_tool/">コンボ入力コマンド作成ツール</a>　·　<a href="https://monsterrelic.miyabi-combo.com/about">同じ制作者のゲーム：モンスターレリック</a></p>${footer}</main>`;
+    return `<main class="sf6-first">${nav("")}<p class="eyebrow">MIYABI COMBO ARCHIVE</p><h1>SF6 コンボ図鑑【雅】</h1><p class="desc">ストリートファイター6のコンボを、ダメージ・起き攻め・ドライブゲージ消費で比較。まずは得意な状況と締め方を決め、次の対戦で使うルートを選びましょう。</p>${list}<p class="foot"><a href="/SF6_combo_tool/">コンボ入力コマンド作成ツール</a>　·　<a href="/">同じ制作者のゲーム：モンスターレリック</a></p>${footer}</main>`;
   }
   if (path === "404") {
-    return `<main class="sf6-first">${nav("404")}<p class="eyebrow">404 / PAGE NOT FOUND</p><h1>ページが見つかりません</h1><p class="desc">ページが移動したか、URLが違っている可能性があります。トップやキャラクター一覧からお探しください。</p><p><a href="/">コンボ図鑑トップへ戻る</a></p>${footer}</main>`;
+    return `<main class="sf6-first">${nav("404")}<p class="eyebrow">404 / PAGE NOT FOUND</p><h1>ページが見つかりません</h1><p class="desc">ページが移動したか、URLが違っている可能性があります。トップやキャラクター一覧からお探しください。</p><p><a href="/sf6/">コンボ図鑑トップへ戻る</a></p>${footer}</main>`;
   }
   if (path === "SF6_combo_tool") {
     return `<main class="sf6-first">${nav("tool")}<p class="eyebrow">SF6 COMBO COMMAND TOOL</p><h1>SF6コンボ入力コマンド作成ツール</h1><p class="desc">方向と攻撃ボタン、キャンセル記号を選び、コンボをテキストとして組み立てます。</p><article><h2>方向と技を順番に並べる</h2><p>例：<strong>2MK</strong>はしゃがみ中キック。<strong>xx</strong>は前の技をキャンセルして、次の技につなぐ記号です。</p><code>2MK xx DRC</code></article><p class="foot">コマンド作成・コピー機能にはJavaScriptが必要です。</p>${footer}</main>`;
