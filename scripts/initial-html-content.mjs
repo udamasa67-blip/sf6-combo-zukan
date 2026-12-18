@@ -77,7 +77,14 @@ function card(character, example) {
     );
   const n = String(c.number).padStart(2, "0");
   const damage = c.damageLabel || measurement.format(c.damage);
-  return `<article><div class="route"><span>#${n}　${e(c.title)}</span><span>${e(damage)} ダメージ　·　ダウン有利 ${e(c.knockdown)}</span></div><h2>${e(example.title || c.title)}</h2><p>${e(example.description || c.description)}</p><code>${e(c.notation.trim().replace(/\s+/g, " "))}</code></article>`;
+  const previous = character.damageReview?.[c.number]?.previous;
+  const bubble = typeof previous === "number" && c.damage > previous
+    ? `<span class="initial-damage-bubble">+${e(measurement.format(c.damage - previous))} UP</span>`
+    : "";
+  const displayed = bubble
+    ? `<span class="initial-damage-value">${bubble}<strong>${e(damage)}</strong></span>`
+    : e(damage);
+  return `<article><div class="route"><span>#${n}　${e(c.title)}</span><span>${displayed} ダメージ　·　ダウン有利 ${e(c.knockdown)}</span></div><h2>${e(example.title || c.title)}</h2><p>${e(example.description || c.description)}</p><code>${e(c.notation.trim().replace(/\s+/g, " "))}</code></article>`;
 }
 
 export function renderInitialContent(path, characters) {
@@ -111,7 +118,11 @@ export function renderInitialContent(path, characters) {
     path === "yasmine"
       ? "まずは壁ぎわと下段から。状況に合わせて、ゲージを残すか、次の攻めへつなぐかを選びます。"
       : c.comboTheory;
-  return `<main class="sf6-first">${nav(path)}<p class="eyebrow">${e(c.name.toUpperCase())} / COMBO GUIDE</p><h1>${e(c.nameJp)}のコンボ攻略</h1><p class="desc">${e(lead)}</p>${examples.map(example => card(c, example)).join("")}<p class="foot">一覧での絞り込みや動画の再生には、JavaScriptを有効にしてください。</p>${footer}</main>`;
+  const notice = c.balanceNotice;
+  const balanceNotice = notice
+    ? `<aside aria-labelledby="balance-notice-title"><article><h2 id="balance-notice-title">${e(notice.title)}</h2>${notice.details.map(detail => `<p>${e(detail)}</p>`).join("")}<p><a href="${e(notice.sourceUrl)}">カプコン公式の変更リスト</a></p></article></aside>`
+    : "";
+  return `<main class="sf6-first">${nav(path)}<p class="eyebrow">${e(c.name.toUpperCase())} / COMBO GUIDE</p><h1>${e(c.nameJp)}のコンボ攻略</h1><p class="desc">${e(lead)}</p>${balanceNotice}${examples.map(example => card(c, example)).join("")}<p class="foot">一覧での絞り込みや動画の再生には、JavaScriptを有効にしてください。</p>${footer}</main>`;
 }
 
 export function withInitialContent(html, content) {

@@ -3286,3 +3286,36 @@
 }
 .archive-site-footer{padding:32px 24px;background:#080d0a;color:#bec8c0;border-top:1px solid #334037;text-align:center}.archive-site-footer p{font-weight:700;margin-bottom:16px}.archive-site-footer nav{display:flex;justify-content:center;gap:16px 24px;flex-wrap:wrap}.archive-site-footer a{color:#e2eadb;text-underline-offset:5px}.archive-site-footer small{display:block;line-height:1.8;margin-top:24px}.archive-related a:focus-visible,.archive-site-footer a:focus-visible{outline:3px solid #cbe3a5;outline-offset:4px}
 @media(max-width:600px){.archive-introduction,.archive-related{padding:24px 16px}.archive-related-actions{align-items:flex-start}}
+
+/* Yasmine balance review: each bubble sits directly above its own number. */
+.damage-review-metric, .starter-damage-review { display:flex; flex-direction:column; gap:.3rem; }
+.combo-metrics .damage-review-metric--has-followups { grid-column:1 / -1; }
+.damage-review-segments { display:flex; align-items:flex-end; gap:.6rem 1rem; flex-wrap:wrap; }
+.damage-review-segments > div { display:flex; flex-direction:column; gap:.25rem; min-width:0; }
+.combo-metrics .damage-review-value, .starter-combo-metrics .damage-review-value,
+.damage-review-value {
+  display:inline-flex; flex-direction:column; align-items:center; gap:.25rem; width:fit-content;
+}
+.damage-review-value > strong { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.combo-metrics .damage-review-bubble, .starter-combo-metrics .damage-review-bubble,
+.damage-review-bubble {
+  position:relative; display:inline-block; width:fit-content; margin:0 0 .2rem;
+  padding:.18rem .45rem; border:0; border-radius:.45rem; color:#123a2a;
+  background:#a2efd0; white-space:nowrap; font-size:.73rem; font-weight:800;
+}
+.damage-review-bubble::after {
+  content:""; position:absolute; top:100%; left:50%; transform:translateX(-50%);
+  border:.28rem solid transparent; border-top-color:#a2efd0;
+}
+.damage-review-previous { color:#b7c9c0; font-size:.7rem; }
+.damage-review-correction { width:fit-content; color:#cce9ff; background:#203b4a; border-radius:.3rem; padding:.15rem .4rem; }
+.damage-review-unavailable {
+  border-left:3px solid #e2a963; color:#ffe4bd; background:#362819;
+  padding:.55rem .7rem; border-radius:.35rem; overflow-wrap:anywhere;
+}
+.combo-card .damage-review-unavailable p { margin:.25rem 0; color:#f2ddbf; }
+.damage-review-unavailable summary { cursor:pointer; font-size:.82rem; padding:.15rem 0; }
+.damage-review-unavailable code { white-space:normal; }
+.damage-review-segments:has(.damage-review-previous) .damage-review-value:not(:has(.damage-review-previous))::after {
+  content:""; display:block; height:1.5em; font-size:.78rem;
+}

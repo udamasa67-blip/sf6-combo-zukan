@@ -4,6 +4,13 @@ import { type ComboData } from "./comboData";
  * キャラクター共通設定型
  * 各キャラ専用ページで使用するデータ構造
  */
+export type ComboDamageReview = {
+  previous?: number;
+  previousFollowUps?: Readonly<Record<number, number>>;
+  followUpUnavailable?: true;
+  notationCorrection?: true;
+};
+
 export interface CharacterConfig {
   // キャラ基本情報
   id: string;                          // キャラID（elena, ingrid等）
@@ -38,7 +45,10 @@ export interface CharacterConfig {
   comboTheory: string;                 // コンボ理論説明
   comboTheoryDetail?: string;          // コンボ理論詳細
 
+  damageReview?: Readonly<Record<number, ComboDamageReview>>;
+
   // パッチ情報
+  balanceNotice?: { title: string; details: string[]; sourceUrl: string };
   patchFindings: Array<{
     date: string;
     change: string;

@@ -654,6 +654,7 @@ export default function CharacterPage({ characterId, config }: CharacterPageProp
   const canOpenSetupFrame = (combo: Pick<Combo, "knockdown">): combo is Pick<Combo, "knockdown"> & { knockdown: SetupFrameFilter } =>
     canFilterSetupFrame(combo.knockdown) && availableSetupFrames.has(combo.knockdown);
   const canOpenComboSetupFrame = (combo: Combo) => {
+    if (resolvedConfig.damageReview?.[combo.id]?.followUpUnavailable) return false;
     if (!canOpenSetupFrame(combo)) return false;
     return !(resolvedConfig.id === "yasmine" && combo.knockdown === "+19" && (combo.id === 1 || combo.id === 11 || combo.id === 24));
   };
@@ -888,7 +889,12 @@ export default function CharacterPage({ characterId, config }: CharacterPageProp
 
   const formatRouteForCardDisplay = (combo: Combo) =>
     formatComboNotationPreference(
-      formatComboRouteForDisplay(combo.route, combo.postPatchNote),
+      formatComboRouteForDisplay(
+        resolvedConfig.damageReview?.[combo.id]?.followUpUnavailable
+          ? combo.route.split(" (>")[0].trim()
+          : combo.route,
+        combo.postPatchNote,
+      ),
       routeDirectionMode,
       routeNotationMode,
     );
@@ -1071,6 +1077,62 @@ export default function CharacterPage({ characterId, config }: CharacterPageProp
     );
   };
 
+  const displayDamage = (value: number) => value.toLocaleString("ja-JP");
+  const renderDamageValue = (value: number, previous?: number) => (
+    <span className="damage-review-value">
+      {previous !== undefined && value > previous && (
+        <span className="damage-review-bubble">+{displayDamage(value - previous)} UP</span>
+      )}
+      <strong>{displayDamage(value)}</strong>
+      {previous !== undefined && value > previous && (
+        <small className="damage-review-previous">調整前 {displayDamage(previous)}</small>
+      )}
+    </span>
+  );
+
+  const renderDamageMetric = (combo: Combo) => {
+    const review = resolvedConfig.damageReview?.[combo.id];
+    if (!review) {
+      return <span className="metric-damage"><small>ダメージ</small><strong>{combo.damageLabel || combo.damage}</strong></span>;
+    }
+    const followUps = review.followUpUnavailable ? [] :
+      Array.from((combo.damageLabel ?? "").matchAll(/\+(?:\[)?(\d+)/g), match => Number(match[1]));
+    return (
+      <div className={`metric-damage damage-review-metric${followUps.length ? " damage-review-metric--has-followups" : ""}`}>
+        <small>ダメージ</small>
+        <div className="damage-review-segments">
+          <div>
+            {followUps.length > 0 && <small>コンボ本体</small>}
+            {renderDamageValue(combo.damage, review.previous)}
+          </div>
+          {followUps.map((value, index) => (
+            <div key={index}>
+              <small>{followUps.length > 1 ? `後続 ${index + 1}` : "後続のダメージ"}</small>
+              {renderDamageValue(value, review.previousFollowUps?.[index])}
+            </div>
+          ))}
+        </div>
+        {review.notationCorrection && <small className="damage-review-correction">コマンド訂正</small>}
+      </div>
+    );
+  };
+
+  const renderUnavailableFollowUp = (combo: Combo) => (
+    resolvedConfig.damageReview?.[combo.id]?.followUpUnavailable ? (
+      <aside className="damage-review-unavailable">
+        <strong>後続は不成立</strong>
+        <p>12/17の調整で有利フレームが変わり、旧後続は現行版ではつながりません。</p>
+        <details>
+          <summary>調整前の後続を確認</summary>
+          <p>以下は調整前の記録です。動画も旧連携の参考としてご覧ください。</p>
+          {renderComboDescription(combo)}
+          <code>{combo.route}</code>
+          {combo.damageLabel && <p>調整前の掲載ダメージ：{combo.damageLabel}</p>}
+        </details>
+      </aside>
+    ) : null
+  );
+
   const renderComboCard = (combo: Combo) => (
     <article id={`combo-card-${combo.id}`} key={combo.id} className={`combo-card ${combo.isFeatured ? "is-featured" : ""} ${canOpenComboSetupFrame(combo) ? "has-next-card" : ""}`}>
       <div className="combo-topline">
@@ -1082,7 +1144,7 @@ export default function CharacterPage({ characterId, config }: CharacterPageProp
       <h3 className="combo-notation"><NotationDisplay notation={formatRouteForCardDisplay(combo)} /></h3>
       <HPGaugeDisplay damage={combo.damage} />
       <div className={`combo-metrics ${shouldShowStock ? "has-stock" : ""}`}>
-        <span className="metric-damage"><small>ダメージ</small><strong>{combo.damageLabel || combo.damage}</strong></span>
+        {renderDamageMetric(combo)}
         <span className="metric-knockdown">
           <small>有利フレーム</small>
           {canOpenComboSetupFrame(combo) ? (
@@ -1094,14 +1156,14 @@ export default function CharacterPage({ characterId, config }: CharacterPageProp
               {combo.knockdown}
             </button>
           ) : (
-            <strong>{combo.knockdown}</strong>
+            <strong>{resolvedConfig.damageReview?.[combo.id]?.followUpUnavailable ? "調整後未計測" : combo.knockdown}</strong>
           )}
         </span>
         <span className="metric-super"><small>SAゲージ消費</small><strong>{combo.super}</strong></span>
         {shouldShowStock && <span className="metric-stock"><small>{stockLabel}</small><strong>{formatStockValue(combo.stock)}</strong></span>}
         <span className="metric-drive"><small>ドライブゲージ消費</small><strong>{formatDriveGaugeConsumption(combo)}</strong></span>
       </div>
-      {renderComboDescription(combo)}
+      {renderUnavailableFollowUp(combo) ?? renderComboDescription(combo)}
       <ComboVideo asset={combo.videoAsset} notation={formatRouteForCardDisplay(combo)} description={combo.postPatchNote} />
     </article>
   );
@@ -1145,6 +1207,15 @@ export default function CharacterPage({ characterId, config }: CharacterPageProp
         </div>
         <article className="theory-content">
           <p>{resolvedConfig.comboTheory}</p>
+          {resolvedConfig.balanceNotice && (
+            <aside aria-labelledby="balance-notice-title" className="mt-4 border-t border-current/20 pt-4">
+              <h3 id="balance-notice-title" className="font-bold">{resolvedConfig.balanceNotice.title}</h3>
+              {resolvedConfig.balanceNotice.details.map(detail => <p key={detail} className="mt-2">{detail}</p>)}
+              <a className="mt-2 inline-block underline underline-offset-4" href={resolvedConfig.balanceNotice.sourceUrl}>
+                カプコン公式の変更リスト
+              </a>
+            </aside>
+          )}
         </article>
       </section>
 
@@ -1166,7 +1237,9 @@ export default function CharacterPage({ characterId, config }: CharacterPageProp
               </div>
               <p>{step.description ?? combo.postPatchNote}</p>
               <div className="starter-combo-metrics">
-                <span>ダメージ <b>{combo.damageLabel || combo.damage}</b></span>
+                {resolvedConfig.damageReview?.[combo.id]?.previous !== undefined ? (
+                  <div className="starter-damage-review"><small>ダメージ</small>{renderDamageValue(combo.damage, resolvedConfig.damageReview[combo.id].previous)}</div>
+                ) : <span>ダメージ <b>{combo.damageLabel || combo.damage}</b></span>}
                 <span>有利 <b>{combo.knockdown}</b></span>
                 <span>Drive <b>{formatDriveGaugeValue(combo.drive)}</b></span>
               </div>
@@ -1327,7 +1400,7 @@ export default function CharacterPage({ characterId, config }: CharacterPageProp
                     <h3 className="combo-notation"><NotationDisplay notation={formatRouteForCardDisplay(setupSourceCombo)} /></h3>
                     <HPGaugeDisplay damage={setupSourceCombo.damage} />
                     <div className={`combo-metrics ${shouldShowStock ? "has-stock" : ""}`}>
-                      <span className="metric-damage"><small>ダメージ</small><strong>{setupSourceCombo.damageLabel || setupSourceCombo.damage}</strong></span>
+                      {renderDamageMetric(setupSourceCombo)}
                       <span className="metric-knockdown">
                         <small>有利フレーム</small>
                         {canOpenComboSetupFrame(setupSourceCombo) ? (
@@ -1346,7 +1419,7 @@ export default function CharacterPage({ characterId, config }: CharacterPageProp
                       {shouldShowStock && <span className="metric-stock"><small>{stockLabel}</small><strong>{formatStockValue(setupSourceCombo.stock)}</strong></span>}
                       <span className="metric-drive"><small>ドライブゲージ消費</small><strong>{formatDriveGaugeConsumption(setupSourceCombo)}</strong></span>
                     </div>
-                    {renderComboDescription(setupSourceCombo)}
+                    {renderUnavailableFollowUp(setupSourceCombo) ?? renderComboDescription(setupSourceCombo)}
                     <ComboVideo asset={setupSourceCombo.videoAsset} notation={formatRouteForCardDisplay(setupSourceCombo)} description={setupSourceCombo.postPatchNote} />
                     <button type="button" className="setup-filter-clear" onClick={() => clearSetupFrameFilter(true)}>
                       連携解除

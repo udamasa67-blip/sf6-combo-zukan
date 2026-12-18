@@ -117,3 +117,12 @@
   padding-top: 10px;
   border-top: 1px solid #385143;
 }
+.sf6-first .initial-damage-value { display:inline-flex; flex-direction:column; align-items:center; gap:5px; }
+.sf6-first .initial-damage-bubble {
+  position:relative; display:inline-block; border-radius:6px; padding:3px 7px;
+  color:#123a2a; background:#a2efd0; font-size:.74rem; font-weight:800; white-space:nowrap;
+}
+.sf6-first .initial-damage-bubble::after {
+  content:""; position:absolute; top:100%; left:50%; transform:translateX(-50%);
+  border:4px solid transparent; border-top-color:#a2efd0;
+}
